@@ -113,6 +113,7 @@
   .msg-pair-title { font-size: 12px; font-weight: 700; color: var(--warn); }
 
 body{margin:0 auto;padding:20px;max-width:1100px;background:var(--bg);color:var(--text)}
+input:disabled,select:disabled{opacity:.45}
 #tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0;border-bottom:1px solid var(--border);padding-bottom:10px}
 .tab-btn{padding:10px 16px;border:1px solid var(--border);border-radius:7px;background:var(--panel);color:var(--text);cursor:pointer;font-weight:bold}
 .tab-btn.active{background:var(--accent);color:white}
@@ -290,7 +291,7 @@ body{margin:0 auto;padding:20px;max-width:1100px;background:var(--bg);color:var(
   </div>
 <!-- MODULE: Ollama management / Modelfile -->
 <!-- ================= TAB 1 ================= -->
-  <div id="tab1" class="tab-content editor">
+  <div id="ollamaManage" class="tab-content editor">
     <!-- 카드 1: 기존 단일 모델 명령어 -->
     <div class="card">
       <div class="sec-title">1) 기본 단일 모델 명령어 생성기</div>
@@ -354,7 +355,7 @@ body{margin:0 auto;padding:20px;max-width:1100px;background:var(--bg);color:var(
         <label>VRAM 적재 및 실행 방식 선택</label>
         <select id="ka_cmd" onchange="updateTab1Keep()">
           <option value="single_keep">모델 1만 VRAM 유지하며 대화 실행 (--keepalive)</option>
-          <option value="dual_preload">모델 1 + 모델 2 백그라운드 동시 프리로드 후 상태 확인 (ollama ps)</option>
+          <option value="dual_preload">모델 1 + 모델 2 순차 프리로드 후 동시 적재 상태 확인 (ollama ps)</option>
           <option value="dual_chat">모델 2 먼저 VRAM에 올린 뒤, 모델 1로 바로 대화 시작</option>
           <option value="env_max2">[사전 설정] Windows 환경변수 동시 로드 한도(2개) 영구 등록</option>
         </select>
@@ -372,7 +373,7 @@ body{margin:0 auto;padding:20px;max-width:1100px;background:var(--bg);color:var(
   </div>
 
   <!-- ================= TAB 2 ================= -->
-  <div id="tab2" class="tab-content editor">
+  <div id="modelfileTab" class="tab-content editor">
     <div class="card">
       <div class="sec-title">1) 베이스 모델 & 저장 경로</div>
       <div class="grid-2">
@@ -501,13 +502,13 @@ body{margin:0 auto;padding:20px;max-width:1100px;background:var(--bg);color:var(
 // SHARED: tab registry, clipboard, PowerShell quoting
 
 const tabs = [
- {id:'tab1',label:'Ollama 관리'},
+ {id:'ollamaManage',label:'Ollama 관리'},
  {id:'ollamaTab',label:'Ollama 이어받기'},
  {id:'llamaTab',label:'llama.cpp'},
- {id:'tab2',label:'Modelfile'}
+ {id:'modelfileTab',label:'Modelfile'}
 ];
 function openTab(id){
- document.querySelectorAll('.tab-content').forEach(p=>{p.hidden=p.id!==id;});
+ document.querySelectorAll('.tab-content').forEach(p=>{p.hidden=p.id!==id;p.setAttribute('role','tabpanel');});
  document.querySelectorAll('#tabs button').forEach(b=>{b.classList.toggle('active',b.dataset.tab===id); b.setAttribute('aria-selected',String(b.dataset.tab===id));});
 }
 tabs.forEach(t=>{const b=document.createElement('button');b.type='button';b.className='tab-btn';b.dataset.tab=t.id;b.textContent=t.label;b.setAttribute('role','tab');b.setAttribute('aria-controls',t.id);b.onclick=()=>openTab(t.id);document.getElementById('tabs').append(b);});
@@ -660,6 +661,8 @@ function generateOllama(){
     const model = document.getElementById('t1_model').value.trim() || 'gemma4:12b';
     const file = document.getElementById('t1_file').value.trim() || './Modelfile';
     const cmd = document.getElementById('t1_cmd').value;
+    document.getElementById('t1_file').disabled = !['create','show_mf_file'].includes(cmd);
+    document.getElementById('t1_model').disabled = ['ls','ps'].includes(cmd);
     let res = '';
 
     switch (cmd) {
@@ -678,11 +681,18 @@ function generateOllama(){
     document.getElementById('basicWarning').textContent = cmd === 'rm' ? '주의: 선택한 모델을 삭제합니다.' : cmd === 'show_mf_file' ? '주의: 지정한 파일이 존재하면 덮어쓸 수 있습니다.' : '';
   }
 
+  function preload(model,time) {
+    const json=JSON.stringify({model,keep_alive:time,stream:false});
+    return "Invoke-RestMethod -Uri 'http://127.0.0.1:11434/api/generate' -Method Post -ContentType 'application/json' -Body "+psQuote(json)+" -ErrorAction Stop | Out-Null";
+  }
   function updateTab1Keep() {
     const m1 = document.getElementById('ka_m1').value.trim() || 'gemma4:12b';
     const m2 = document.getElementById('ka_m2').value.trim() || 'qwen3:8b';
     const time = document.getElementById('ka_time').value;
     const cmd = document.getElementById('ka_cmd').value;
+    document.getElementById('ka_m2').disabled = !['dual_preload','dual_chat'].includes(cmd);
+    document.getElementById('ka_m1').disabled = cmd === 'env_max2';
+    document.getElementById('ka_time').disabled = cmd === 'env_max2';
     let res = '';
 
     switch (cmd) {
@@ -690,10 +700,10 @@ function generateOllama(){
         res = `ollama run ${m1} --keepalive ${time}`;
         break;
       case 'dual_preload':
-        res = `ollama run ${m1} "" --keepalive ${time}; ollama run ${m2} "" --keepalive ${time}; ollama ps`;
+        res = `${preload(m1,time)}; ${preload(m2,time)}; ollama ps`;
         break;
       case 'dual_chat':
-        res = `ollama run ${m2} "" --keepalive ${time}; ollama run ${m1} --keepalive ${time}`;
+        res = `${preload(m2,time)}; ollama run ${psQuote(m1)} --keepalive ${time}`;
         break;
       case 'env_max2':
         res = `[Environment]::SetEnvironmentVariable("OLLAMA_MAX_LOADED_MODELS", "2", "User")`;
@@ -815,5 +825,5 @@ function generateOllama(){
 
 
 // INIT
-generateLlama();updateTab1Basic();updateTab1Keep();updateModelfile();openTab('tab1');
+generateLlama();updateTab1Basic();updateTab1Keep();updateModelfile();openTab('ollamaManage');
 </script></body></html>
