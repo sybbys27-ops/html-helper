@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>HTML Helper</title><style>
+  h2 { color: #ffffff; margin-bottom: 16px; }
+
+  .input-group { display: flex; gap: 10px; margin: 16px 0; }
+  .grid-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #1a1a1a; padding: 16px; border-radius: 8px; border: 1px solid #333; margin-bottom: 20px; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field.full { grid-column: 1 / -1; }
+  .field label { font-size: 12px; color: #9ca3af; font-weight: bold; }
+  input, select { min-width:0; padding: 10px 12px; font-size: 14px; border-radius: 6px; border: 1px solid #444; background: #121212; color: #fff; font-family: Consolas, 'Malgun Gothic', sans-serif; }
+  input:focus { outline: none; border-color: #3b82f6; }
+  
+  button.gen-btn { padding: 12px 24px; font-size: 15px; font-weight: bold; background: #2563eb; color: white; border: none; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+  button.gen-btn:hover { background: #1d4ed8; }
+
+  .section-divider { font-size: 16px; font-weight: bold; color: #fbbf24; margin: 26px 0 12px 0; padding-left: 8px; border-left: 4px solid #fbbf24; }
+  .step-box { background: #1e1e1e; border: 1px solid #333; border-radius: 8px; padding: 15px; margin-bottom: 16px; }
+  .step-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .step-title { font-weight: bold; color: #60a5fa; font-size: 14px; }
+  .copy-btn { padding: 5px 13px; font-size: 12px; background: #374151; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
+  .copy-btn:hover { background: #4b5563; }
+  textarea { width: 100%; height: 58px; background: #0d0d0d; color: #a7f3d0; border: 1px solid #2d2d2d; border-radius: 5px; padding: 10px; font-family: Consolas, monospace; font-size: 13px; resize: vertical; box-sizing: border-box; line-height: 1.4; }
+  .note { font-size: 12.5px; color: #9ca3af; margin-top: 6px; line-height: 1.4; }
+
+  :root {
+    --bg: #111318;
+    --panel: #1a1d24;
+    --input-bg: #12141a;
+    --border: #2c313c;
+    --text: #e6e8ee;
+    --muted: #8b92a2;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --code-bg: #0c0e12;
+  }
+  * { box-sizing: border-box; font-family: 'Malgun Gothic', 'Segoe UI', sans-serif; }
+
+  .container { width: 100%; max-width: 840px; }
+  .header {
+    display: flex; align-items: center; gap: 10px;
+    border-left: 4px solid var(--warn); padding-left: 12px; margin-bottom: 14px;
+  }
+  .header h1 { font-size: 18px; margin: 0; }
+    padding: 9px 16px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--panel); color: var(--muted); cursor: pointer; font-weight: 600; font-size: 13px;
+  }
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px; margin-bottom: 12px;
+  }
+  .sec-title {
+    font-size: 14px; font-weight: 700; color: #60a5fa;
+    border-left: 3px solid var(--warn); padding-left: 8px; margin: 0 0 12px 0;
+  }
+  .sec-header {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
+  }
+  .sec-header .sec-title { margin: 0; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+  label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  input, select, textarea {
+    background: var(--input-bg); border: 1px solid var(--border); color: var(--text);
+    border-radius: 6px; padding: 8px 10px; font-size: 13px; outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  .editor textarea { resize: vertical; font-family: 'Consolas', 'Malgun Gothic', monospace; line-height: 1.45; }
+  .temp-step { display: flex; gap: 4px; align-items: center; }
+  .temp-step input { width: 100%; text-align: center; }
+  .step-btn {
+    background: #252a34; border: 1px solid var(--border); color: var(--text);
+    border-radius: 6px; padding: 7px 10px; cursor: pointer; font-weight: bold;
+  }
+  .step-btn:hover { background: #323946; }
+  .out-header {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
+  }
+  .out-header span { font-size: 13px; font-weight: 700; color: #93c5fd; }
+  .btn-group { display: flex; gap: 6px; }
+  .copy-btn {
+    background: var(--accent); color: #fff; border: none; border-radius: 6px;
+    padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .copy-btn:hover { background: var(--accent-hover); }
+  .copy-btn.secondary { background: #334155; }
+  .copy-btn.secondary:hover { background: #475569; }
+  .add-btn {
+    background: #1e293b; color: #93c5fd; border: 1px solid #3b82f6;
+    border-radius: 6px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .add-btn:hover { background: #26354d; }
+  .del-btn {
+    background: transparent; color: var(--danger); border: 1px solid #7f1d1d;
+    border-radius: 5px; padding: 2px 8px; font-size: 11px; cursor: pointer;
+  }
+  .del-btn:hover { background: #450a0a; }
+  pre.code-box {
+    background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px; margin: 0; font-family: 'Consolas', monospace; font-size: 12.5px;
+    color: #a7f3d0; white-space: pre-wrap; word-break: break-all; min-height: 48px;
+  }
+  .hint { font-size: 11.5px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+  .hidden { display: none; }
+  .msg-pair {
+    border: 1px dashed var(--border); border-radius: 8px; padding: 10px; margin-bottom: 10px;
+  }
+  .msg-pair-head {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
+  }
+  .msg-pair-title { font-size: 12px; font-weight: 700; color: var(--warn); }
+
+body{margin:0 auto;padding:20px;max-width:1100px;background:var(--bg);color:var(--text)}
+#tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0;border-bottom:1px solid var(--border);padding-bottom:10px}
+.tab-btn{padding:10px 16px;border:1px solid var(--border);border-radius:7px;background:var(--panel);color:var(--text);cursor:pointer;font-weight:bold}
+.tab-btn.active{background:var(--accent);color:white}
+.tab-content[hidden]{display:none!important}
+.tab-content{display:block}
+.field{min-width:0}
+.editor textarea{height:auto;min-height:64px;width:100%;color:var(--text)}
+.temp-step{display:flex;align-items:center;gap:4px}
+.temp-step input{width:100%;text-align:center}
+#basicWarning{color:var(--warn)}
+@media(max-width:650px){body{padding:12px}.grid-2,.grid-3,.grid-inputs{grid-template-columns:1fr}.step-header,.out-header{flex-wrap:wrap;gap:6px}.input-group{flex-wrap:wrap}}
+</style></head><body>
+<header><h1 style="font-size:22px;margin:0">HTML Helper <small style="color:var(--muted);font-size:12px">v1.0</small></h1><p class="hint">Windows PowerShell 개발 명령어 생성기 · 명령어를 복사한 뒤 직접 실행합니다.</p></header>
+<nav id="tabs" role="tablist" aria-label="개발 도구"></nav>
+<main>
+<!-- MODULE: Ollama download / llama.cpp -->
+<!-- 탭 1: Ollama 다운로더 -->
+  <div id="ollamaTab" class="tab-content">
+    <p style="color:#aaa; font-size:14px;">Ollama 트레이 앱과 진행 중인 다운로드를 종료한 뒤 같은 PowerShell 창에서 1~5단계를 순서대로 실행하세요. 오류가 나면 다음 단계로 넘어가지 마세요.</p>
+<div class="step-box">
+<div class="step-header"><label class="step-title" for="rootDir">Ollama 모델 저장 폴더</label><div>
+<button class="copy-btn" onclick="setRoot(false)">기본값</button>
+<button class="copy-btn" onclick="setRoot(true)">S 드라이브</button></div></div>
+<input id="rootDir" style="width:100%;box-sizing:border-box" value="%USERPROFILE%\.ollama\models">
+<p style="font-size:13px;color:#becada">blobs와 manifests를 담는 상위 폴더입니다. 경로는 이 창과 여기서 시작하는 서버에만 적용됩니다. 기존 모델은 이동하지 않습니다.</p>
+<label><input type="checkbox" checked id="popup"> 3단계 전송 정지 시 Windows 팝업</label>
+<p style="font-size:13px;color:#becada">60초간 1 B/s 미만이면 연결을 다시 시도합니다. 첫 시간 초과 시 8초간 알리고, 재시도는 최대 5회입니다.</p>
+<label><input type="checkbox" id="clean"> 선택한 모델의 미완료 파일 정리 (2단계에서 목록 확인 후 승인)</label>
+<div style="font-size:13px;color:#e8bd77;margin-top:7px">기본은 보존입니다. 다른 모델이 같은 레이어를 공유할 수 있습니다. 이 도구는 별도 .helper.part 파일로 이어받습니다.</div>
+</div><p style="margin:0" class="step-title">모델 이름</p>
+
+    <div class="input-group">
+      <input type="text" id="modelInput" style="flex:1; font-size:15px;" placeholder="예: lfm2.5:8b" value="lfm2.5:8b">
+      <button type="button" class="gen-btn" onclick="generateOllama()">명령어 생성</button>
+    </div>
+
+    <div id="ollamaResult" style="display:none;">
+      <div class="step-box">
+        <div class="step-header">
+          <span class="step-title">1단계 · 저장 경로 설정 및 실행 상태 확인</span>
+          <button type="button" class="copy-btn" onclick="copyText('o_cmd1', this)">복사하기</button>
+        </div>
+        <textarea id="o_cmd1" readonly></textarea>
+        <div class="note">※ 저장 경로를 설정하고 Ollama 종료 여부를 확인합니다. 파일은 삭제하지 않습니다.</div>
+      </div>
+
+      <div class="step-box">
+        <div class="step-header">
+          <span class="step-title">2단계 · 레이어 조회 및 선택한 경우에만 미완료 파일 정리</span>
+          <button type="button" class="copy-btn" onclick="copyText('o_cmd2', this)">복사하기</button>
+        </div>
+        <textarea id="o_cmd2" readonly style="height: 130px;"></textarea>
+        <div class="note">※ 화면에 <strong>sha256-...</strong> 해시코드와 파일 용량(MB)이 정상적으로 출력되는지 눈으로 먼저 확인하세요.</div>
+      </div>
+
+      <div class="step-box">
+        <div class="step-header">
+          <span class="step-title">3단계 · 이어받기 · 정지 감지 · SHA256 검증</span>
+          <button type="button" class="copy-btn" onclick="copyText('o_cmd3', this)">복사하기</button>
+        </div>
+        <textarea id="o_cmd3" readonly style="height: 190px;"></textarea>
+        <div class="note">※ 2단계에서 잡힌 해시코드를 이용해 다운로드합니다. 중간에 끊겨도 멈춘 지점부터 자동으로 이어받습니다.</div>
+      </div>
+
+      <div class="step-box">
+        <div class="step-header">
+          <span class="step-title">4단계 · 로컬 서버 시작 및 모델 등록</span>
+          <button type="button" class="copy-btn" onclick="copyText('o_cmd4', this)">복사하기</button>
+        </div>
+        <textarea id="o_cmd4" readonly></textarea>
+        <div class="note">※ 이미 본체 파일이 받아져 있으므로 검증된 레이어를 재사용합니다. 등록 시간은 환경에 따라 달라집니다.</div>
+      </div>
+
+      <div class="step-box">
+        <div class="step-header">
+          <span class="step-title">5단계 · 목록 확인 및 실행</span>
+          <button type="button" class="copy-btn" onclick="copyText('o_cmd5', this)">복사하기</button>
+        </div>
+        <textarea id="o_cmd5" readonly></textarea>
+        <div class="note">※ 설치된 모델 목록을 확인하고 바로 실행합니다.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 탭 2: llama.cpp 도우미 -->
+  <div id="llamaTab" class="tab-content">
+    <p style="color:#aaa; font-size:14px;">Hugging Face GGUF 다운로드 주소와 로컬 저장 경로를 입력하면 <strong>(1) 다운로드 & CLI 명령어</strong>와 <strong>(2) llama-server 실행 명령어</strong>가 자동 생성됩니다.</p>
+
+    <div class="grid-inputs">
+      <div class="field full">
+        <label>Hugging Face GGUF 다운로드 URL (curl / aria2c 공용)</label>
+        <input type="text" id="hfUrl" value="https://huggingface.co/AtomicChat/Inkling-2-Mini-Uncensored-GGUF/resolve/main/Inkling-2-Mini-Uncensored-AD-IQ4_XS.gguf" oninput="generateLlama()">
+      </div>
+      <div class="field">
+        <label>로컬 모델 저장 폴더</label>
+        <input type="text" id="modelDir" value="S:\AI\Models" oninput="generateLlama()">
+      </div>
+      <div class="field">
+        <label>비전(이미지) 투영 파일명 (--mmproj용)</label>
+        <input type="text" id="mmprojFile" value="mmproj-Inkling-2-Mini-Uncensored-BF16.gguf" oninput="generateLlama()">
+      </div>
+      <div class="field">
+        <label>컨텍스트 길이 (-c) [기본 / 이미지용]</label>
+        <div style="display:flex; gap:6px;">
+          <div class="field" style="flex:1;min-width:0"><label for="ctxNormal">기본</label><select id="ctxNormal" onchange="this.nextElementSibling.hidden=!!this.value;generateLlama()"><option value="1024" >1K · 1024</option><option value="2048" >2K · 2048</option><option value="4096" >4K · 4096</option><option value="8192" selected>8K · 8192</option><option value="16384" >16K · 16384</option><option value="24576" >24K · 24576</option><option value="32768" >32K · 32768</option><option value="49152" >48K · 49152</option><option value="65536" >64K · 65536</option><option value="98304" >96K · 98304</option><option value="131072" >128K · 131072</option><option value="262144" >256K · 262144</option><option value="">직접 입력</option></select><input type="number" min="1" value="8192" hidden oninput="generateLlama()" aria-label="기본 직접 입력"></div>
+          <div class="field" style="flex:1;min-width:0"><label for="ctxVision">이미지</label><select id="ctxVision" onchange="this.nextElementSibling.hidden=!!this.value;generateLlama()"><option value="1024" >1K · 1024</option><option value="2048" >2K · 2048</option><option value="4096" >4K · 4096</option><option value="8192" >8K · 8192</option><option value="16384" >16K · 16384</option><option value="24576" >24K · 24576</option><option value="32768" selected>32K · 32768</option><option value="49152" >48K · 49152</option><option value="65536" >64K · 65536</option><option value="98304" >96K · 98304</option><option value="131072" >128K · 131072</option><option value="262144" >256K · 262144</option><option value="">직접 입력</option></select><input type="number" min="1" value="32768" hidden oninput="generateLlama()" aria-label="이미지 직접 입력"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label>GPU 레이어(-ngl) / 서버 포트(--port)</label>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="nglVal" value="99" style="width:50%;" oninput="generateLlama()">
+          <input type="text" id="portVal" value="8080" style="width:50%;" oninput="generateLlama()">
+        </div>
+      </div>
+    </div>
+
+    <div class="section-divider">(1) GGUF 모델 다운로드 & llama-cli 실행 명령어</div>
+
+    <div class="step-box">
+      <div class="step-header">
+        <span class="step-title">1-1. 기본 다운로드 (curl 이어받기 포함)</span>
+        <button type="button" class="copy-btn" onclick="copyText('l_cmd1', this)">복사하기</button>
+      </div>
+      <textarea id="l_cmd1" readonly></textarea>
+      <div class="note">※ 저장 폴더로 이동한 뒤 <code>curl.exe -L -C - -O</code> 옵션으로 끊김 시 이어받기까지 지원하며 내려받습니다.</div>
+    </div>
+
+    <div class="step-box">
+      <div class="step-header">
+        <span class="step-title">1-2. 초고속 분할 다운로드 도구(aria2) 설치 (최초 1회만)</span>
+        <button type="button" class="copy-btn" onclick="copyText('l_cmd2', this)">복사하기</button>
+      </div>
+      <textarea id="l_cmd2" readonly style="height: 44px;"></textarea>
+      <div class="note">※ <code>aria2c</code>가 이미 설치되어 있다면 이 단계는 건너뛰세요.</div>
+    </div>
+
+    <div class="step-box">
+      <div class="step-header">
+        <span class="step-title">1-3. aria2c 초고속 다중 분할 다운로드 실행</span>
+        <button type="button" class="copy-btn" onclick="copyText('l_cmd3', this)">복사하기</button>
+      </div>
+      <textarea id="l_cmd3" readonly></textarea>
+      <div class="note">※ 다중 연결로 쪼개 받아 <code>curl</code>보다 빠를 수 있으며, 서버가 지원하면 이어받을 수 있습니다.</div>
+    </div>
+
+    <div class="step-box">
+      <div class="step-header">
+        <span class="step-title">1-4. llama-cli 터미널 대화형 실행 (서버 없이 바로 테스트)</span>
+        <button type="button" class="copy-btn" onclick="copyText('l_cmd4', this)">복사하기</button>
+      </div>
+      <textarea id="l_cmd4" readonly></textarea>
+      <div class="note">※ <code>llama-cli.exe</code>가 있는 폴더에서 실행하세요. 현재 CLI 기본 동작으로 테스트합니다.</div>
+    </div>
+
+    <div class="section-divider">(2) llama-server 시작 명령어 (llama-server.exe 폴더에서 실행)</div>
+
+    <div class="step-box">
+      <div class="step-header">
+        <span class="step-title">2-1. 일반 텍스트 전용 서버 시작 (KV 캐시 양자화 q8_0 적용)</span>
+        <button type="button" class="copy-btn" onclick="copyText('l_cmd5', this)">복사하기</button>
+      </div>
+      <textarea id="l_cmd5" readonly></textarea>
+      <div class="note">※ 브라우저에서 <code>http://127.0.0.1:선택한포트</code>로 접속 가능합니다.</div>
+    </div>
+
+    <div class="step-box">
+      <div class="step-header">
+        <span class="step-title">2-2. 이미지(비전) 기능 포함 서버 시작 (--mmproj 연동)</span>
+        <button type="button" class="copy-btn" onclick="copyText('l_cmd6', this)">복사하기</button>
+      </div>
+      <textarea id="l_cmd6" readonly style="height: 72px;"></textarea>
+      <div class="note">※ <code>--mmproj</code> 파일이 같은 모델 폴더에 있어야 이미지 업로드 및 인식이 작동합니다.</div>
+    </div>
+  </div>
+<!-- MODULE: Ollama management / Modelfile -->
+<!-- ================= TAB 1 ================= -->
+  <div id="tab1" class="tab-content editor">
+    <!-- 카드 1: 기존 단일 모델 명령어 -->
+    <div class="card">
+      <div class="sec-title">1) 기본 단일 모델 명령어 생성기</div>
+      <div class="grid-3">
+        <div class="field">
+          <label>대상 모델명 (실행 / 생성할 이름)</label>
+          <input type="text" id="t1_model" value="gemma4:12b" oninput="updateTab1Basic()">
+        </div>
+        <div class="field">
+          <label>Modelfile 경로 (create / 추출용)</label>
+          <input type="text" id="t1_file" value="./Modelfile" oninput="updateTab1Basic()">
+        </div>
+        <div class="field">
+          <label>기본 명령어 선택</label>
+          <select id="t1_cmd" onchange="updateTab1Basic()">
+            <option value="run">ollama run [모델명] (대화 실행)</option>
+            <option value="pull">ollama pull [모델명] (모델 다운로드)</option>
+            <option value="create">ollama create [모델명] -f [파일] (커스텀 생성)</option>
+            <option value="show_mf_file">ollama show --modelfile > [파일] (UTF-8 추출)</option>
+            <option value="show_mf">ollama show --modelfile [모델명] (설정 보기)</option>
+            <option value="show">ollama show [모델명] (모델 정보 요약)</option>
+            <option value="stop">ollama stop [모델명] (VRAM 즉시 해제)</option>
+            <option value="rm">ollama rm [모델명] (모델 삭제)</option>
+            <option value="ls">ollama ls (설치된 모델 목록)</option>
+            <option value="ps">ollama ps (현재 VRAM 로드 상태 확인)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="out-header">
+        <span>생성된 단일 모델 명령어</span>
+        <button class="copy-btn" onclick="copyText('t1_out_basic', this)">복사하기</button>
+      </div>
+      <pre id="t1_out_basic" class="code-box"></pre><div id="basicWarning" class="hint" role="status"></div>
+    </div>
+    <!-- 카드 2: 분리된 다중 모델 VRAM 동시 로드 (--keepalive) -->
+    <div class="card">
+      <div class="sec-title">2) 모델 메모리 유지 및 다중 로드</div>
+      <div class="grid-3">
+        <div class="field">
+          <label>메인 모델명 (모델 1)</label>
+          <input type="text" id="ka_m1" value="gemma4:12b" oninput="updateTab1Keep()">
+        </div>
+        <div class="field">
+          <label>추가 모델명 (모델 2)</label>
+          <input type="text" id="ka_m2" value="qwen3:8b" oninput="updateTab1Keep()">
+        </div>
+        <div class="field">
+          <label>Keep-Alive 시간 (VRAM 유지)</label>
+          <select id="ka_time" onchange="updateTab1Keep()">
+            <option value="15m">15m (15분)</option>
+            <option value="30m" selected>30m (30분)</option>
+            <option value="1h">1h (1시간)</option>
+            <option value="3h">3h (3시간)</option>
+            <option value="-1">-1 (무제한 유지)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>VRAM 적재 및 실행 방식 선택</label>
+        <select id="ka_cmd" onchange="updateTab1Keep()">
+          <option value="single_keep">모델 1만 VRAM 유지하며 대화 실행 (--keepalive)</option>
+          <option value="dual_preload">모델 1 + 모델 2 백그라운드 동시 프리로드 후 상태 확인 (ollama ps)</option>
+          <option value="dual_chat">모델 2 먼저 VRAM에 올린 뒤, 모델 1로 바로 대화 시작</option>
+          <option value="env_max2">[사전 설정] Windows 환경변수 동시 로드 한도(2개) 영구 등록</option>
+        </select>
+      </div>
+
+      <div class="out-header">
+        <span>생성된 다중 VRAM 로드 명령어</span>
+        <button class="copy-btn" onclick="copyText('t1_out_keep', this)">복사하기</button>
+      </div>
+      <pre id="t1_out_keep" class="code-box"></pre>
+      <div class="hint">
+        ※ OLLAMA_MAX_LOADED_MODELS=2 설정은 최대 동시 로드 수입니다. Ollama 재시작이 필요하며 VRAM 부족 시 모델이 내려갈 수 있습니다.
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TAB 2 ================= -->
+  <div id="tab2" class="tab-content editor">
+    <div class="card">
+      <div class="sec-title">1) 베이스 모델 & 저장 경로</div>
+      <div class="grid-2">
+        <div class="field">
+          <label>원본 모델명 (FROM)</label>
+          <input type="text" id="mf_from" value="ministral-3:3b" oninput="updateModelfile()">
+        </div>
+        <div class="field">
+          <label>저장할 Modelfile 경로 / 새 모델명</label>
+          <div class="grid-2" style="gap:6px;">
+            <input type="text" id="mf_path" value="./Modelfile_A" oninput="updateModelfile()" title="파일 경로">
+            <input type="text" id="mf_newname" value="my-assistant" oninput="updateModelfile()" title="생성될 모델 이름">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">2) 세부 파라미터 설정 ("-" 유지 시 원본 기본값 적용)</div>
+      <div class="grid-3">
+        <div class="field">
+          <label>Temperature (창의성: 0.0 ~ 2.0)</label>
+          <div class="temp-step">
+            <button class="step-btn" onclick="stepTemp(-0.1)">-</button>
+            <input type="text" id="p_temp" value="-" oninput="updateModelfile()">
+            <button class="step-btn" onclick="stepTemp(0.1)">+</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>num_ctx (컨텍스트 길이)</label>
+          <select id="p_ctx" onchange="updateModelfile()">
+            <option value="-">-</option>
+            <option value="2048">2048 (2K)</option>
+            <option value="4096">4096 (4K)</option>
+            <option value="8192">8192 (8K)</option>
+            <option value="16384">16384 (16K)</option>
+            <option value="32768">32768 (32K)</option>
+            <option value="65536">65536 (64K)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>num_predict (AI 1회 답변 제한 토큰)</label>
+          <select id="p_predict" onchange="updateModelfile()">
+            <option value="-">-</option>
+            <option value="256">256 토큰</option>
+            <option value="512">512 토큰</option>
+            <option value="1024">1024 토큰</option>
+            <option value="2048">2048 토큰</option>
+            <option value="4096">4096 토큰</option>
+            <option value="8192">8192 토큰</option>
+            <option value="-1">-1 (무제한)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>top_p (핵심 확률 누적: 0.1 ~ 1.0)</label>
+          <select id="p_topp" onchange="updateModelfile()">
+            <option value="-">-</option>
+            <option value="0.5">0.5</option>
+            <option value="0.7">0.7</option>
+            <option value="0.8">0.8</option>
+            <option value="0.85">0.85</option>
+            <option value="0.9">0.9</option>
+            <option value="0.95">0.95</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>repeat_penalty (반복 억제)</label>
+          <select id="p_reppen" onchange="updateModelfile()">
+            <option value="-">-</option>
+            <option value="1.0">1.0 (없음)</option>
+            <option value="1.05">1.05</option>
+            <option value="1.1">1.1</option>
+            <option value="1.15">1.15</option>
+            <option value="1.2">1.2</option>
+            <option value="1.3">1.3</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>repeat_last_n (반복 검사 범위)</label>
+          <select id="p_replast" onchange="updateModelfile()">
+            <option value="-">-</option>
+            <option value="0">0 (비활성)</option>
+            <option value="64">64</option>
+            <option value="128">128</option>
+            <option value="256">256</option>
+            <option value="512">512</option>
+            <option value="-1">-1 (전체 컨텍스트)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="sec-header">
+        <div class="sec-title">3) System Prompt & 대화 예시 (비워두면 생략)</div>
+        <button class="add-btn" onclick="addExamplePair()">+ 대화 예시 추가</button>
+      </div>
+
+      <div class="field">
+        <label>SYSTEM 프롬프트 (역할, 출력 형식, 금지 규칙)</label>
+        <textarea id="mf_system" rows="3" placeholder="예: 당신은 유능한 AI 어시스턴트입니다. 사용자의 질문에 항상 핵심만 간결하고 명확하게 답변하세요." oninput="updateModelfile()"></textarea>
+      </div>
+
+      <div id="examples_container"></div>
+    </div>
+
+    <div class="card">
+      <div class="out-header">
+        <span>생성된 Modelfile 내용</span>
+        <div class="btn-group">
+          <button class="copy-btn secondary" onclick="copyText('mf_out', this)">Modelfile만 복사</button>
+          <button class="copy-btn" onclick="copyPsCommand(this)">PS 파일저장+모델생성 복사</button>
+        </div>
+      </div>
+      <pre id="mf_out" class="code-box"></pre>
+      <div class="hint">※ 우측 파란 버튼 [PS 파일저장+모델생성 복사]를 누르면 PowerShell에 붙여넣기 한 번으로 파일 저장과 ollama create가 동시에 실행됩니다.</div>
+    </div>
+  </div>
+
+</main>
+<script>
+// SHARED: tab registry, clipboard, PowerShell quoting
+
+const tabs = [
+ {id:'tab1',label:'Ollama 관리'},
+ {id:'ollamaTab',label:'Ollama 이어받기'},
+ {id:'llamaTab',label:'llama.cpp'},
+ {id:'tab2',label:'Modelfile'}
+];
+function openTab(id){
+ document.querySelectorAll('.tab-content').forEach(p=>{p.hidden=p.id!==id;});
+ document.querySelectorAll('#tabs button').forEach(b=>{b.classList.toggle('active',b.dataset.tab===id); b.setAttribute('aria-selected',String(b.dataset.tab===id));});
+}
+tabs.forEach(t=>{const b=document.createElement('button');b.type='button';b.className='tab-btn';b.dataset.tab=t.id;b.textContent=t.label;b.setAttribute('role','tab');b.setAttribute('aria-controls',t.id);b.onclick=()=>openTab(t.id);document.getElementById('tabs').append(b);});
+function psQuote(v){return "'"+String(v).replaceAll("'","''")+"'";}
+async function copyValue(value,btn){
+ if(!value)return;
+ const old=btn.textContent;
+ try{if(!navigator.clipboard)throw Error('clipboard');await navigator.clipboard.writeText(value);}
+ catch{const t=document.createElement('textarea');t.value=value;t.style.position='fixed';t.style.opacity='0';document.body.append(t);t.select();let ok=false;try{ok=document.execCommand('copy');}finally{t.remove();}if(!ok){alert('자동 복사 실패. 명령어를 직접 선택해 복사하세요.');return;}}
+ btn.textContent='복사 완료!';setTimeout(()=>btn.textContent=old,1200);
+}
+function copyText(id,btn){const e=document.getElementById(id);copyValue(e.value ?? e.textContent,btn);}
+
+// MODULE: download and llama.cpp
+const byId=id=>document.getElementById(id);
+function invalidate(){byId('ollamaResult').style.display='none'}
+byId('ollamaTab').addEventListener('input',invalidate);
+function setRoot(useS){
+ byId('rootDir').value=useS?'S:\\AI\\Ollama\\models':byId('rootDir').defaultValue;
+ invalidate();
+}
+function generateOllama(){
+ invalidate();
+ const model=byId('modelInput').value.trim(), root=byId('rootDir').value.trim();
+ if(!/^(?:[\w.-]+\/)?[\w.-]+(?::[\w.-]+)?$/.test(model)||model.includes('..'))return alert('모델 이름을 확인하세요. 예시  gemma3:4b');
+ if(!/^(?:[a-z]:|%USERPROFILE%)[\\/][^:*?"<>|\r\n]+$/i.test(root))return alert('Windows 모델 폴더의 전체 경로를 입력하세요.');
+ const [name,tag='latest']=model.split(':');
+ const repo=name.includes('/')?name:'library/'+name;
+ const clean=byId('clean').checked?`
+  $items = @(Get-ChildItem -LiteralPath $blobs -File | Where-Object { $_.Name -match '^sha256-([0-9a-f]{64})(?:-partial(?:-?[0-9]+)?|[.]helper[.]part)$' -and $hashes -contains $Matches[1] })
+  if ($items.Count) {
+    $items | Select-Object FullName,Length | Format-List | Out-Host
+    if ((Read-Host '위 미완료 파일만 삭제하려면 DELETE 입력') -ceq 'DELETE') {
+      foreach ($item in $items) { Remove-Item -LiteralPath $item.FullName -ErrorAction Stop }
+    }
+  } else { Write-Host '정리 대상 없음' }`:'';
+ const notice=byId('popup').checked?`
+      if ($code -eq 28 -and !$alerted) {
+        $alerted = $true
+        try {
+          Start-Job -ScriptBlock { (New-Object -ComObject WScript.Shell).Popup('다운로드 연결 시간 초과. PowerShell에서 재시도 상태를 확인하세요.',8,'Ollama',48) } -ErrorAction Stop | Out-Null
+        } catch { Write-Warning '팝업을 열 수 없습니다.' }
+      }`:'';
+ const steps=[`$ready=$false; $layers=$null; $verified=$false; $registered=$false
+& {
+  $ErrorActionPreference='Stop'
+  if (Get-Process -Name ollama -ErrorAction SilentlyContinue) { throw '트레이에서 Ollama를 종료하고 다시 시도하세요.' }
+  Get-Command ollama.exe,curl.exe -ErrorAction Stop | Out-Null
+  $env:OLLAMA_HOST='127.0.0.1:11434'
+  $env:OLLAMA_MODELS=[Environment]::ExpandEnvironmentVariables('${root.replaceAll("'","''")}')
+  $script:blobs=Join-Path $env:OLLAMA_MODELS 'blobs'
+  [IO.Directory]::CreateDirectory($script:blobs) | Out-Null
+  Write-Host $script:blobs
+  $script:model='${model}'
+  $script:ready=$true
+}`,`$layers=$null; $verified=$false; $registered=$false
+& {
+  $ErrorActionPreference='Stop'
+  if (!$ready -or $model -ne '${model}') { throw '1단계부터 다시 실행하세요.' }
+  $script:base='https://registry.ollama.ai/v2/${repo}'
+  $m=Invoke-RestMethod "$base/manifests/${tag}" -TimeoutSec 30 -Headers @{Accept='application/vnd.docker.distribution.manifest.v2+json'}
+  $list=@($m.config)+@($m.layers)
+  $hashes=foreach ($l in $list) {
+    if ($l.digest -notmatch '^sha256:[a-f0-9]{64}$' -or $null -eq $l.size) { throw '잘못된 레이어 정보' }
+    Write-Host $l.digest $l.size
+    $l.digest.Substring(7)
+  }${clean}
+  $script:layers=$list
+}`,`$verified=$false; $registered=$false
+& {
+  $ErrorActionPreference='Stop'
+  if (!$layers) { throw '2단계를 먼저 실행하세요.' }
+  $alerted=$false
+  foreach ($l in $layers) {
+    $digest=$l.digest
+    $dest=Join-Path $blobs ($digest.Replace(':','-'))
+    $part="$dest.helper.part"
+    if (Test-Path -LiteralPath $dest) { $file=$dest } else {
+      $file=$part
+      for ($i=0; $i -le 5; $i++) {
+        if (Test-Path -LiteralPath $part) {
+          $size=(Get-Item -LiteralPath $part).Length
+          if ($size -eq $l.size) { break }
+          if ($size -gt $l.size) { throw "크기 초과 $part" }
+        }
+        curl.exe -fL -C - --connect-timeout 30 --speed-limit 1 --speed-time 60 "$base/blobs/$digest" -o $part
+        $code=$LASTEXITCODE
+        if ($code -eq 0) { break }${notice}
+        if ($i -eq 5 -or $code -in 22,23,33) { throw "curl 오류 $code / $part" }
+        Write-Warning "curl $code / 2초 뒤 재시도 $($i+1)/5"
+        Start-Sleep -Seconds 2
+      }
+    }
+    Write-Host "SHA256 확인 중 $file"
+    if ((Get-Item -LiteralPath $file).Length -ne $l.size -or (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $digest.Substring(7)) { throw "검증 실패 $file" }
+    if ($file -eq $part) { [IO.File]::Move($part,$dest) }
+  }
+  $script:verified=$true
+  Write-Host '다운로드 검증 완료' -ForegroundColor Green
+}`,`$registered=$false
+& {
+  if (!$verified) { throw '3단계 검증이 필요합니다.' }
+  $server=Start-Process ollama.exe -ArgumentList serve -WindowStyle Hidden -PassThru -ErrorAction Stop
+  for ($i=0; $i -lt 20; $i++) {
+    Start-Sleep -Seconds 1
+    if ($server.HasExited) { throw '서버 시작 실패. 기존 Ollama 실행 여부를 확인하세요.' }
+    try { Invoke-RestMethod http://127.0.0.1:11434/api/version -TimeoutSec 2 -ErrorAction Stop | Out-Null; break } catch {}
+  }
+  if ($i -ge 20) { throw '서버 응답 없음' }
+  ollama.exe pull $model
+  if ($LASTEXITCODE -ne 0) { throw '모델 등록 실패' }
+  $script:registered=$true
+}`,`if ($registered) { ollama.exe list; ollama.exe run $model } else { Write-Warning '4단계 등록을 확인하세요.' }`];
+ steps.forEach((v,i)=>byId('o_cmd'+(i+1)).value=v);
+ byId('ollamaResult').style.display='block';
+}
+  function generateLlama() {
+    var url = document.getElementById('hfUrl').value.trim();
+    var dir = document.getElementById('modelDir').value.trim().replace(/\\+$/, '');
+    var mmproj = document.getElementById('mmprojFile').value.trim();
+    var ctxN = document.getElementById('ctxNormal').value || Math.floor(document.getElementById('ctxNormal').nextElementSibling.valueAsNumber > 0 ? document.getElementById('ctxNormal').nextElementSibling.valueAsNumber : 0) || '8192';
+    var ctxV = document.getElementById('ctxVision').value || Math.floor(document.getElementById('ctxVision').nextElementSibling.valueAsNumber > 0 ? document.getElementById('ctxVision').nextElementSibling.valueAsNumber : 0) || '32768';
+    var ngl = document.getElementById('nglVal').value.trim() || '99';
+    var port = document.getElementById('portVal').value.trim() || '8080';
+
+    var fileName = "model.gguf";
+    if (url) {
+      var cleanUrl = url.split('?')[0];
+      var parts = cleanUrl.split('/');
+      var lastPart = parts[parts.length - 1];
+      if (lastPart) {
+        fileName = lastPart;
+      }
+    }
+
+    var fullModelPath = dir + '\\' + fileName;
+    var fullMmprojPath = dir + '\\' + mmproj;
+
+    document.getElementById('l_cmd1').value = 'New-Item -ItemType Directory -Force -Path "' + dir + '" | Out-Null; cd "' + dir + '"; curl.exe -L -C - -O "' + url + '"';
+    document.getElementById('l_cmd2').value = 'winget install aria2.aria2';
+    document.getElementById('l_cmd3').value = 'aria2c -x 4 -s 4 -k 1M --file-allocation=none -d "' + dir + '" "' + url + '"';
+    document.getElementById('l_cmd4').value = '.\\llama-cli.exe -m "' + fullModelPath + '" -ngl ' + ngl + ' -c ' + ctxN + ' -fa on';
+    document.getElementById('l_cmd5').value = '.\\llama-server.exe -m "' + fullModelPath + '" -ngl ' + ngl + ' -c ' + ctxN + ' -ctk q8_0 -ctv q8_0 -fa on --host 127.0.0.1 --port ' + port;
+    document.getElementById('l_cmd6').value = '.\\llama-server.exe -m "' + fullModelPath + '" --mmproj "' + fullMmprojPath + '" -ngl ' + ngl + ' -c ' + ctxV + ' -ctk q8_0 -ctv q8_0 -fa on --host 127.0.0.1 --port ' + port;
+  }
+
+
+// MODULE: management and Modelfile
+  function updateTab1Basic() {
+    const model = document.getElementById('t1_model').value.trim() || 'gemma4:12b';
+    const file = document.getElementById('t1_file').value.trim() || './Modelfile';
+    const cmd = document.getElementById('t1_cmd').value;
+    let res = '';
+
+    switch (cmd) {
+      case 'run': res = `ollama run ${model}`; break;
+      case 'pull': res = `ollama pull ${model}`; break;
+      case 'create': res = `ollama create ${model} -f "${file}"`; break;
+      case 'show_mf_file': res = `ollama show --modelfile ${model} | Out-File -FilePath "${file}" -Encoding utf8`; break;
+      case 'show_mf': res = `ollama show --modelfile ${model}`; break;
+      case 'show': res = `ollama show ${model}`; break;
+      case 'stop': res = `ollama stop ${model}`; break;
+      case 'rm': res = `ollama rm ${model}`; break;
+      case 'ls': res = `ollama ls`; break;
+      case 'ps': res = `ollama ps`; break;
+    }
+    document.getElementById('t1_out_basic').textContent = res;
+    document.getElementById('basicWarning').textContent = cmd === 'rm' ? '주의: 선택한 모델을 삭제합니다.' : cmd === 'show_mf_file' ? '주의: 지정한 파일이 존재하면 덮어쓸 수 있습니다.' : '';
+  }
+
+  function updateTab1Keep() {
+    const m1 = document.getElementById('ka_m1').value.trim() || 'gemma4:12b';
+    const m2 = document.getElementById('ka_m2').value.trim() || 'qwen3:8b';
+    const time = document.getElementById('ka_time').value;
+    const cmd = document.getElementById('ka_cmd').value;
+    let res = '';
+
+    switch (cmd) {
+      case 'single_keep':
+        res = `ollama run ${m1} --keepalive ${time}`;
+        break;
+      case 'dual_preload':
+        res = `ollama run ${m1} "" --keepalive ${time}; ollama run ${m2} "" --keepalive ${time}; ollama ps`;
+        break;
+      case 'dual_chat':
+        res = `ollama run ${m2} "" --keepalive ${time}; ollama run ${m1} --keepalive ${time}`;
+        break;
+      case 'env_max2':
+        res = `[Environment]::SetEnvironmentVariable("OLLAMA_MAX_LOADED_MODELS", "2", "User")`;
+        break;
+    }
+    document.getElementById('t1_out_keep').textContent = res;
+  }
+
+  function addExamplePair(uVal = '', aVal = '') {
+    const container = document.getElementById('examples_container');
+    const div = document.createElement('div');
+    div.className = 'msg-pair';
+    div.innerHTML = `
+      <div class="msg-pair-head">
+        <span class="msg-pair-title">대화 예시</span>
+        <button class="del-btn" onclick="removeExamplePair(this)">삭제</button>
+      </div>
+      <div class="grid-2">
+        <div class="field" style="margin:0;">
+          <label>User (사용자 질문)</label>
+          <textarea class="ex-u" rows="2" placeholder="사용자 질문 입력" oninput="updateModelfile()">${uVal}</textarea>
+        </div>
+        <div class="field" style="margin:0;">
+          <label>Assistant (AI 모범 답변)</label>
+          <textarea class="ex-a" rows="2" placeholder="AI 모범 답변 입력" oninput="updateModelfile()">${aVal}</textarea>
+        </div>
+      </div>
+    `;
+    container.appendChild(div);
+    renumberExamples();
+    updateModelfile();
+  }
+
+  function removeExamplePair(btn) {
+    btn.closest('.msg-pair').remove();
+    renumberExamples();
+    updateModelfile();
+  }
+
+  function renumberExamples() {
+    document.querySelectorAll('#examples_container .msg-pair-title').forEach((el, idx) => {
+      el.textContent = `대화 예시 ${idx + 1} (선택)`;
+    });
+  }
+
+  function stepTemp(delta) {
+    const el = document.getElementById('p_temp');
+    let val = parseFloat(el.value);
+    if (isNaN(val)) {
+      val = delta > 0 ? 0.7 : 0.3;
+    } else {
+      val = Math.round((val + delta) * 10) / 10;
+      if (val < 0) val = 0.0;
+      if (val > 2) val = 2.0;
+    }
+    el.value = val.toFixed(1);
+    updateModelfile();
+  }
+
+  function escapeTripleQuotes(str) {
+    return str.replace(/"""/g, '\\"\\"\\"');
+  }
+
+  function formatBlock(keyword, text) {
+    const clean = escapeTripleQuotes(text.trim());
+    if (!clean.includes('\n') && !clean.includes('"')) {
+      return `${keyword} "${clean}"`;
+    }
+    return `${keyword} """\n${clean}\n"""`;
+  }
+
+  function updateModelfile() {
+    const from = document.getElementById('mf_from').value.trim() || 'ministral-3:3b';
+    const lines = [`FROM ${from}`];
+
+    const params = [
+      ['num_ctx', document.getElementById('p_ctx').value],
+      ['temperature', document.getElementById('p_temp').value.trim()],
+      ['num_predict', document.getElementById('p_predict').value],
+      ['top_p', document.getElementById('p_topp').value],
+      ['repeat_penalty', document.getElementById('p_reppen').value],
+      ['repeat_last_n', document.getElementById('p_replast').value]
+    ];
+
+    let hasParam = false;
+    params.forEach(([key, val]) => {
+      if (val && val !== '-') {
+        if (!hasParam) { lines.push(''); hasParam = true; }
+        lines.push(`PARAMETER ${key} ${val}`);
+      }
+    });
+
+    const sys = document.getElementById('mf_system').value.trim();
+    if (sys) {
+      lines.push('');
+      lines.push(formatBlock('SYSTEM', sys));
+    }
+
+    document.querySelectorAll('#examples_container .msg-pair').forEach(pair => {
+      const u = pair.querySelector('.ex-u').value.trim();
+      const a = pair.querySelector('.ex-a').value.trim();
+      if (u || a) {
+        lines.push('');
+        if (u) lines.push(formatBlock('MESSAGE user', u));
+        if (a) lines.push(formatBlock('MESSAGE assistant', a));
+      }
+    });
+
+    document.getElementById('mf_out').textContent = lines.join('\n');
+  }
+
+  function copyPsCommand(btn) {
+    const mfContent = document.getElementById('mf_out').textContent;
+    const path = document.getElementById('mf_path').value.trim() || './Modelfile_A';
+    const newName = document.getElementById('mf_newname').value.trim() || 'my-assistant';
+    const psScript = `if (Test-Path -LiteralPath ${psQuote(path)}) { throw '파일이 이미 존재합니다. 다른 경로를 지정하세요.' }; [IO.File]::WriteAllText($ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath(${psQuote(path)}), ${psQuote(mfContent)}, [Text.UTF8Encoding]::new($false)); ollama create ${psQuote(newName)} -f ${psQuote(path)}`;
+    copyValue(psScript, btn);
+  }
+
+
+// INIT
+generateLlama();updateTab1Basic();updateTab1Keep();updateModelfile();openTab('tab1');
+</script></body></html>
