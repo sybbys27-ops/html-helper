@@ -15,3 +15,8 @@ Windows PowerShell 개발 명령어 생성기. `index.html`을 브라우저에�
 4. 공통 `copyText`, `copyValue`, `psQuote` 재사용. ID와 함수 이름은 충돌하지 않게 작성
 
 기존 HTML은 main 및 Git 이력에 보존됩니다. 테스트 브랜치에서 단일 HTML로 통합했습니다. 실제 PowerShell/모델 실행 검증은 사용자 PC에서 필요합니다.
+
+## v1.1 Git 도구
+- Git Helper: 공통 입력값, 8개 명령 분류, 작업 Workflow, 위험 명령 별도 확인.
+- Git Help: 연결, 동기화, 브랜치, 저장, 병합, 비교, stash, 복구의 기본 원리와 reset 비교표.
+- 실제 명령 실행은 PowerShell에서 수행하며, 브라우저와 Git 실행 테스트는 별도로 필요합니다.
